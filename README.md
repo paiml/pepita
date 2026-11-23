@@ -331,3 +331,7 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 **Built with the Iron Lotus Framework**
 *Quality is not inspected in; it is built in.*
+
+<!-- FUNNEL-001 footer: replace pepita with the repo name -->
+---
+📚 **Learn this hands-on:** [Pragmatic AI Labs courses on Coursera](https://www.coursera.org/partners/pragmatic-ai-labs?utm_source=github&utm_medium=readme&utm_campaign=funnel_2026q4&utm_content=pepita) · ✉ [Free newsletter](https://ds500.paiml.com/mailing?utm_source=github&utm_medium=readme&utm_campaign=funnel_2026q4&utm_content=pepita)
