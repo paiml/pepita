@@ -78,3 +78,22 @@ fn no_arguments_still_runs_the_verification() {
         "bare `pepita` must still perform the full ABI verification"
     );
 }
+
+#[test]
+fn extra_trailing_argument_is_a_usage_error() {
+    for flag in ["--help", "--version"] {
+        let out = pepita().args([flag, "unexpected-extra"]).output().expect("run pepita");
+        assert_eq!(
+            out.status.code(),
+            Some(2),
+            "`pepita {flag} unexpected-extra` must exit 2; got {:?}",
+            out.status.code()
+        );
+        assert!(out.stdout.is_empty(), "`pepita {flag} unexpected-extra` must not write to stdout");
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            err.contains("unexpected-extra"),
+            "stderr must name the unexpected argument; got: {err}"
+        );
+    }
+}
