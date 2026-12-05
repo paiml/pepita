@@ -54,13 +54,9 @@ proptest = ["dep:proptest"]
 # proptest is optional for property testing
 proptest = { version = "1.5", optional = true }
 
-[build-dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_yaml_ng = "0.10"
-
 [dev-dependencies]
-# Testing (EXTREME TDD)
-criterion = { version = "0.5", features = ["html_reports"] }
+# Testing (EXTREME TDD) — lean benchmark harness (bencher output, no plotting stack)
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -96,9 +92,15 @@ panic = "abort"
 opt-level = 0
 debug = true
 
+[profile.dev.package."*"]
+debug = 0
+
 [profile.test]
 opt-level = 0
 debug = true
+
+[profile.test.package."*"]
+debug = 0
 
 [[bench]]
 name = "struct_layouts"
