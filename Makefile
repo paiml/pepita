@@ -45,7 +45,7 @@ fmt-check:
 
 clippy:
 	@echo "Running clippy..."
-	cargo clippy --all-features -- -D warnings
+	cargo clippy --all-targets --all-features -- -D warnings
 
 test-unit:
 	@echo "Running unit tests..."
@@ -55,7 +55,7 @@ test:
 	cargo test
 
 lint:
-	cargo fmt --check && cargo clippy -- -D warnings
+	cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings
 
 test-fast:
 	cargo test --lib
@@ -88,11 +88,11 @@ coverage:
 
 coverage-check:
 	@echo "Checking coverage threshold (95%)..."
-	@if command -v cargo-llvm-cov > /dev/null 2>&1; then \
-		cargo llvm-cov --all-features --fail-under-lines 95 || echo "Coverage check requires cargo-llvm-cov"; \
-	else \
-		echo "cargo-llvm-cov not installed, skipping coverage check"; \
+	@if ! command -v cargo-llvm-cov > /dev/null 2>&1; then \
+		echo "ERROR: cargo-llvm-cov is not installed (run: cargo install cargo-llvm-cov)" >&2; \
+		exit 1; \
 	fi
+	cargo llvm-cov --all-features --fail-under-lines 95
 
 # ============================================================================
 # TIER 3: ON-MERGE (Hours)
@@ -105,11 +105,11 @@ tier3: tier2 mutation bench audit
 
 mutation:
 	@echo "Running mutation testing (target: 80%)..."
-	@if command -v cargo-mutants > /dev/null 2>&1; then \
-		cargo mutants --no-shuffle; \
-	else \
-		echo "cargo-mutants not installed, skipping mutation testing"; \
+	@if ! command -v cargo-mutants > /dev/null 2>&1; then \
+		echo "ERROR: cargo-mutants is not installed (run: cargo install cargo-mutants)" >&2; \
+		exit 1; \
 	fi
+	cargo mutants --no-shuffle
 
 bench:
 	@echo "Running benchmarks..."
@@ -117,16 +117,16 @@ bench:
 
 audit:
 	@echo "Running security audit..."
-	@if command -v cargo-audit > /dev/null 2>&1; then \
-		cargo audit; \
-	else \
-		echo "cargo-audit not installed, skipping"; \
+	@if ! command -v cargo-audit > /dev/null 2>&1; then \
+		echo "ERROR: cargo-audit is not installed (run: cargo install cargo-audit)" >&2; \
+		exit 1; \
 	fi
-	@if command -v cargo-deny > /dev/null 2>&1; then \
-		cargo deny check licenses; \
-	else \
-		echo "cargo-deny not installed, skipping"; \
+	cargo audit
+	@if ! command -v cargo-deny > /dev/null 2>&1; then \
+		echo "ERROR: cargo-deny is not installed (run: cargo install cargo-deny)" >&2; \
+		exit 1; \
 	fi
+	cargo deny check advisories licenses sources
 
 # ============================================================================
 # DEVELOPMENT UTILITIES
@@ -164,6 +164,11 @@ test-no-std:
 
 verify-abi:
 	@echo "Verifying ABI compatibility..."
+	@count=$$(cargo test --lib abi_ -- --list 2>/dev/null | grep -c ': test$$' || true); \
+	if [ "$$count" -eq 0 ]; then \
+		echo "ERROR: zero abi_ tests matched (vacuous gate)" >&2; \
+		exit 1; \
+	fi
 	cargo test abi_
 
 # ============================================================================

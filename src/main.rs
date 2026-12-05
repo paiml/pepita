@@ -31,6 +31,13 @@ fn usage() -> String {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() > 1 {
+        if args.len() > 2 {
+            let extra = &args[2];
+            eprintln!("pepita: unexpected extra argument '{extra}'");
+            eprintln!();
+            eprintln!("{}", usage());
+            std::process::exit(2);
+        }
         match args[1].as_str() {
             "--version" | "-V" => {
                 println!("pepita {}", env!("CARGO_PKG_VERSION"));
@@ -142,10 +149,16 @@ fn verify_abi() {
     println!("  Request: op={:?}, tag={}", req.op(), req.tag());
 
     let config = TagSetConfig::new(4, 128);
-    match config.validate() {
-        Ok(()) => println!("  TagSetConfig: valid"),
-        Err(e) => println!("  TagSetConfig: invalid - {e}"),
-    }
+    let tag_set_ok = match config.validate() {
+        Ok(()) => {
+            println!("  TagSetConfig: valid");
+            true
+        }
+        Err(e) => {
+            println!("  TagSetConfig: invalid - {e}");
+            false
+        }
+    };
     println!();
 
     // Summary
@@ -156,7 +169,8 @@ fn verify_abi() {
         && cqe_ok
         && phys_align_ok
         && virt_align_ok
-        && sqe_align_ok;
+        && sqe_align_ok
+        && tag_set_ok;
 
     if all_ok {
         println!("All ABI checks passed!");
