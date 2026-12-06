@@ -30,6 +30,7 @@ jobs:
       # runner + sccache compile cache, matching the fleet reference (copia).
       enable_sccache: true
       use_nextest: true
+      runs_on: '["self-hosted","clean-room","X64"]'
     secrets: inherit
 
   # R297: ensure stale nightly binary release publishing does not return.
