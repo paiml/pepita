@@ -2,7 +2,7 @@
 # Iron Lotus Framework + Certeza Methodology
 # Quality Gates: 95% coverage, 80% mutation score, zero C dependencies
 
-.PHONY: all build test test-fast clean tier1 tier2 tier3 coverage mutation check fmt lint clippy doc audit
+.PHONY: all build test test-fast clean tier1 tier2 tier3 coverage mutation check fmt lint lint-no-nightly-binary clippy doc audit
 
 # ============================================================================
 # DEFAULT TARGET
@@ -54,8 +54,12 @@ test-unit:
 test:
 	cargo test
 
-lint:
+lint: lint-no-nightly-binary
 	cargo fmt --check && cargo clippy -- -D warnings
+
+lint-no-nightly-binary:
+	bash scripts/lint-no-nightly-binary.sh --self-test
+	bash scripts/lint-no-nightly-binary.sh
 
 test-fast:
 	cargo test --lib
