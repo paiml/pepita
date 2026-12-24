@@ -30,6 +30,10 @@ jobs:
       # runner + sccache compile cache, matching the fleet reference (copia).
       enable_sccache: true
       use_nextest: true
+      # The coverage job runs the whole suite as well (418 tests in each of the two jobs), so the
+      # separate test job is skipped and `ci / gate` takes coverage as the test verdict: a coverage
+      # run that fails, is cancelled or is skipped is RED there.
+      test_via_coverage: true
       runs_on: '["self-hosted","clean-room","X64"]'
     secrets: inherit
 
